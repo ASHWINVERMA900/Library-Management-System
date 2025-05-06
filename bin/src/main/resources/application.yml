@@ -1,0 +1,17 @@
+spring:
+  .application:
+    .name: Library Management
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/libraryManagement
+    username: root
+    password: 8986
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    database-platform:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+jwt:
+  secret: hzD20s1mf1g0VMJ79kwyG0dW8MwNDG#t
+  expiration: 3600000 # 1 hour in milliseconds
