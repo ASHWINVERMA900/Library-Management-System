@@ -21,43 +21,44 @@ public class IssueRecordService {
     @Autowired
     private UserRepository userRepository;
 
-    public IssueRecord issueTheBook(Long bookId){
-        Book book = bookRepository.findById(bookId).orElseThrow(()->new RuntimeException("Book not found"));
-if (book.getQuantity() <= 0 || !book.isAvailable()){
-    throw new RuntimeException("Book is not available");
-}
-String username = SecurityContextHolder.getContext().getAuthentication().getName();
-User user = userRepository.findByUserName(username).orElseThrow(()->new RuntimeException("User not found"));
+    public IssueRecord issueTheBook(Long bookId) {
+        Book book = bookRepository.findById(bookId).orElseThrow(() -> new RuntimeException("Book not found"));
+        if (book.getQuantity() <= 0 || !book.isAvailable()) {
+            throw new RuntimeException("Book is not available");
+        }
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
 
-IssueRecord issueRecord = new IssueRecord();
-issueRecord.setIssueDate(LocalDate.now());
-issueRecord.setDueDate(LocalDate.now().plusDays(14));
-issueRecord.setIsReturned(false);
-issueRecord.setUser(user);
-issueRecord.setBook(book);
+        IssueRecord issueRecord = new IssueRecord();
+        issueRecord.setIssueDate(LocalDate.now());
+        issueRecord.setDueDate(LocalDate.now().plusDays(14));
+        issueRecord.setIsReturned(false);
+        issueRecord.setUser(user);
+        issueRecord.setBook(book);
 
-book.setQuantity(book.getQuantity()-1);
-if (book.getQuantity()==0){
-    book.setAvailable(false);
-}
-bookRepository.save(book);
+        book.setQuantity(book.getQuantity() - 1);
+        if (book.getQuantity() == 0) {
+            book.setAvailable(false);
+        }
+        bookRepository.save(book);
         return issueRecordRepository.save(issueRecord);
     }
 
-    public  IssueRecord returnTheBook(Long issueRecordId){
-       IssueRecord issueRecord = issueRecordRepository.findById(issueRecordId).orElseThrow(()->new RuntimeException("Issue Record not found"));
-if (issueRecord.getIsReturned()){
-    throw new RuntimeException("already returned");
-}
-Book book = issueRecord.getBook();
-book.setQuantity(book.getQuantity()+1);
-book.setAvailable(true);
-bookRepository.save(book);
+    public IssueRecord returnTheBook(Long issueRecordId) {
+        IssueRecord issueRecord = issueRecordRepository.findById(issueRecordId)
+                .orElseThrow(() -> new RuntimeException("Issue Record not found"));
+        if (issueRecord.getIsReturned()) {
+            throw new RuntimeException("already returned");
+        }
+        Book book = issueRecord.getBook();
+        book.setQuantity(book.getQuantity() + 1);
+        book.setAvailable(true);
+        bookRepository.save(book);
 
-issueRecord.setReturnDate(LocalDate.now());
-issueRecord.setIsReturned(true);
+        issueRecord.setReturnDate(LocalDate.now());
+        issueRecord.setIsReturned(true);
 
-return  issueRecordRepository.save(issueRecord);
+        return issueRecordRepository.save(issueRecord);
     }
 
 }

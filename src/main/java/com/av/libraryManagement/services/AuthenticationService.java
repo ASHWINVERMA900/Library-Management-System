@@ -26,11 +26,12 @@ public class AuthenticationService {
     private AuthenticationManager authenticationManager;
     @Autowired
     private JwtService jwtService;
-    public User saveNormalUser(RegisterRequestDTO registerRequestDTO){
-        if(userRepository.findByUserName(registerRequestDTO.getUsername()).isPresent()){
+
+    public User saveNormalUser(RegisterRequestDTO registerRequestDTO) {
+        if (userRepository.findByUsername(registerRequestDTO.getUsername()).isPresent()) {
             throw new RuntimeException("User is already registered");
         }
-        Set<String>roles = new HashSet<>();
+        Set<String> roles = new HashSet<>();
         roles.add("ROLE_USER");
 
         User user = new User();
@@ -40,8 +41,9 @@ public class AuthenticationService {
         user.setRole(roles);
         return userRepository.save(user);
     }
-    public User saveAdminUser(RegisterRequestDTO registerRequestDTO){
-        if (userRepository.findByUserName(registerRequestDTO.getUsername()).isPresent()){
+
+    public User saveAdminUser(RegisterRequestDTO registerRequestDTO) {
+        if (userRepository.findByUsername(registerRequestDTO.getUsername()).isPresent()) {
             throw new RuntimeException("ADMIN is already registered");
         }
         Set<String> roles = new HashSet<>();
@@ -55,18 +57,19 @@ public class AuthenticationService {
         user.setEmail(registerRequestDTO.getEmail());
         return userRepository.save(user);
     }
-public LoginResponseDTO login(LoginRequestDTO loginRequestDTO){
+
+    public LoginResponseDTO login(LoginRequestDTO loginRequestDTO) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginRequestDTO.getUsername(),
-                        loginRequestDTO.getPassword()
-                ));
-      User user = userRepository.findByUserName(loginRequestDTO.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
-String token = jwtService.generateToken(new HashMap<>(),user);
-return LoginResponseDTO.builder()
-        .username(user.getUsername())
-        .roles(user.getRole())
-        .token(token)
-        .build();
+                        loginRequestDTO.getPassword()));
+        User user = userRepository.findByUsername(loginRequestDTO.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        String token = jwtService.generateToken(new HashMap<>(), user);
+        return LoginResponseDTO.builder()
+                .username(user.getUsername())
+                .roles(user.getRole())
+                .token(token)
+                .build();
     }
 }

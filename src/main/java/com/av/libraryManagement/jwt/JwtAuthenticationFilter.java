@@ -5,11 +5,11 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,16 +24,17 @@ import java.util.stream.Collectors;
 @Component
 @Getter
 @Setter
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    @Autowired
+    // @Autowired
     private final JwtService jwtService;
-    @Autowired
+    // @Autowired
     private final UserRepository userRepository; // always use all args constructor for final
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
+            @NonNull FilterChain filterChain)
             throws ServletException, IOException {
         final String authHeader = request.getHeader("Authorization");
         final String jwtToken;
@@ -50,7 +51,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // check if we have a username and no authentication done yet
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            var userDetail = userRepository.findByUserName(username)
+            var userDetail = userRepository.findByUsername(username)
                     .orElseThrow(() -> new RuntimeException("User not found"));
             // validate the token
             if (jwtService.isTokenValid(jwtToken, userDetail)) {
